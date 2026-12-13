@@ -14,7 +14,7 @@ import { getPathAxisLabel, getPathAxisSegment, loadCommandTable, pathMatcher, ty
 import { deriveSelectorProviders, selectorProviderForSegment, type SelectorProvider } from './selectorProviders.js'
 import { createMixer, type digico } from './mixers.js'
 import { IpadRelay } from './ipadRelay.js'
-import { MeterPolling, meterVariableId } from './meters.js'
+import { MeterSubscription } from './meters.js'
 import { OSC_QUERY_TIMEOUT_MS, type IncomingOscMessage, type OSCValue } from './osc.js'
 import {
 	getEntityRecordDefinition,
@@ -39,7 +39,7 @@ export type ModuleSchema = {
 const logger = createModuleLogger('main')
 const delay = async (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const METER_PORTS_REQUIRED =
-	'Meter polling is paused with the iPad relay enabled. Configure Meter Receive Port and Meter Transmit Port for a separate DiGiCo Pad device.'
+	'Meter updates are paused with the iPad relay enabled. Configure Meter Receive Port and Meter Transmit Port for a separate DiGiCo Pad device.'
 
 function truncateFloat(value: OSCValue): OSCValue {
 	return typeof value === 'number' && Number.isFinite(value) ? Math.trunc(value * 1_000_000) / 1_000_000 : value
@@ -62,7 +62,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	private mixer: digico | undefined
 	private ipadRelay: IpadRelay | undefined
 	private meterMixer: digico | undefined
-	private meters: MeterPolling | undefined
+	private meters: MeterSubscription | undefined
 	private readonly dataStore = new Map<string, JsonValue>()
 	private readonly parameterChoiceCache = new Map<string, Array<{ id: number | string; label: string }>>()
 	private readonly entityChoiceCache = new Map<string, Array<{ id: number; label: string }>>()
@@ -703,7 +703,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 
 	private configureMeters(): void {
 		const { ipadEnabled, meterReceivePort, meterTransmitPort } = this.config
-		if (ipadEnabled && !(meterReceivePort || meterTransmitPort || this.config.meterPaths.trim())) {
+		if (ipadEnabled && !(meterReceivePort || meterTransmitPort)) {
 			this.meterPortWarningPending = true
 			this.syncMeterFeedbacks()
 			return
@@ -719,15 +719,11 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 				)
 					throw new Error(METER_PORTS_REQUIRED)
 			}
-			this.meters = new MeterPolling(this.commandRows, this.config.meterPaths, {
+			this.meters = new MeterSubscription(this.commandRows, {
 				send: (packets) => (ipadEnabled ? this.meterMixer : this.mixer)?.sendOscPackets(packets) ?? false,
 				getCachedMode: (path) => this.dataStore.get(path),
-				define: (definitions) => UpdateVariableDefinitions(this, definitions),
-				publish: (values) => {
-					this.setVariableValues(values)
-					const feedbackIds = [...this.meterFeedbackPaths]
-						.filter(([, path]) => Object.hasOwn(values, meterVariableId(path)))
-						.map(([id]) => id)
+				onValuesChanged: (paths) => {
+					const feedbackIds = [...this.meterFeedbackPaths].filter(([, path]) => paths.has(path)).map(([id]) => id)
 					if (feedbackIds.length) this.checkFeedbacksById(...feedbackIds)
 				},
 			})
@@ -932,7 +928,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 			ipadIp: config?.ipadIp?.trim() || DEFAULT_CONFIG.ipadIp,
 			ipadTransmitPort: Number(config?.ipadTransmitPort) || DEFAULT_CONFIG.ipadTransmitPort,
 			ipadReceivePort: Number(config?.ipadReceivePort) || DEFAULT_CONFIG.ipadReceivePort,
-			meterPaths: config?.meterPaths ?? DEFAULT_CONFIG.meterPaths,
 			meterReceivePort: Number(config?.meterReceivePort) || DEFAULT_CONFIG.meterReceivePort,
 			meterTransmitPort: Number(config?.meterTransmitPort) || DEFAULT_CONFIG.meterTransmitPort,
 		}

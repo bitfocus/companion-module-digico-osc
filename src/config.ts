@@ -9,7 +9,6 @@ export type ModuleConfig = {
 	ipadIp: string
 	ipadTransmitPort: number
 	ipadReceivePort: number
-	meterPaths: string
 	meterReceivePort: number
 	meterTransmitPort: number
 }
@@ -22,7 +21,6 @@ export const DEFAULT_CONFIG: ModuleConfig = {
 	ipadIp: '192.168.1.101',
 	ipadTransmitPort: 7003,
 	ipadReceivePort: 7002,
-	meterPaths: '',
 	meterReceivePort: 0,
 	meterTransmitPort: 0,
 }
@@ -119,15 +117,6 @@ export function GetConfigFields(): SomeCompanionConfigField[] {
 			max: 65535,
 			default: DEFAULT_CONFIG.ipadTransmitPort,
 			isVisibleExpression: '$(options:ipadEnabled)',
-		},
-		{
-			type: 'textinput',
-			id: 'meterPaths',
-			label: 'Meter OSC paths (one per line)',
-			width: 12,
-			multiline: true,
-			default: DEFAULT_CONFIG.meterPaths,
-			disableAutoExpression: true,
 		},
 		{
 			type: 'number',

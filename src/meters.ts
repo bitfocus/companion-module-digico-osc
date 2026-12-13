@@ -6,11 +6,8 @@ import { getMappedValue } from './valueMappings.js'
 
 // The iPad capture clears the meter list about 105 ms before requesting a new batch.
 const CLEAR_DELAY_MS = 105
-const POLL_INTERVAL_MS = 500
+const MAINTENANCE_INTERVAL_MS = 500
 const meterTargetPattern = new RegExp(meterMetadata.targetPathPattern)
-
-export type MeterVariableId = `meter_${string}`
-export type MeterVariableValues = Partial<Record<MeterVariableId, number | null>>
 
 type MeterTarget = {
 	path: string
@@ -19,39 +16,32 @@ type MeterTarget = {
 	modeRow?: CommandRow
 }
 
-type MeterPollingOptions = {
+type MeterSubscriptionOptions = {
 	send: (packets: readonly Buffer[]) => boolean
 	getCachedMode: (path: string) => JsonValue | undefined
-	define: (definitions: Iterable<[MeterVariableId, string]>) => void
-	publish: (values: MeterVariableValues) => void
+	onValuesChanged: (paths: ReadonlySet<string>) => void
 }
 
 export function isMeterTarget(template: string): boolean {
 	return meterTargetPattern.test(template)
 }
 
-export function meterVariableId(path: string): MeterVariableId {
-	return `meter_${path.slice(1).replaceAll('/', '_').toLowerCase()}`
-}
-
-export class MeterPolling {
+export class MeterSubscription {
 	private readonly clearPacket = encodeOscString(meterMetadata.commands.clear)
 	private readonly meterTemplates: string[]
 	private readonly stereoTargets = new Map<string, { modeRow: CommandRow; stereoPath?: string }>()
-	private readonly configuredPaths: string[]
 	private targets: MeterTarget[] = []
 	private started = false
-	private timer: ReturnType<typeof setTimeout> | undefined
+	private requestTimer: ReturnType<typeof setTimeout> | undefined
+	private maintenanceTimer: ReturnType<typeof setTimeout> | undefined
 	private slots: string[] = []
 	private requests: Buffer[] = []
 	private accepting = false
-	private readonly received = new Set<number>()
-	private readonly values = new Map<MeterVariableId, number | null>()
+	private readonly values = new Map<string, number>()
 
 	constructor(
 		rows: CommandRow[],
-		selection: string,
-		private readonly options: MeterPollingOptions,
+		private readonly options: MeterSubscriptionOptions,
 	) {
 		this.meterTemplates = rows.map(({ oscPath }) => oscPath).filter(isMeterTarget)
 		for (const [modePath, pairs] of Object.entries(meterMetadata.stereoPairs)) {
@@ -62,17 +52,15 @@ export class MeterPolling {
 				this.stereoTargets.set(right, { modeRow })
 			}
 		}
-		this.configuredPaths = selection.split(/\s+/).filter(Boolean)
-		this.setFeedbackPaths([])
 	}
 
 	public setFeedbackPaths(paths: Iterable<string>): void {
-		this.targets = [...new Set([...this.configuredPaths, ...paths])].map((path) => this.resolveTarget(path))
-		if (this.started && !this.timer) this.poll()
+		this.targets = [...new Set(paths)].map((path) => this.resolveTarget(path))
+		if (this.started) this.syncSubscription()
 	}
 
 	public value(path: string): number | null {
-		return this.values.get(meterVariableId(path)) ?? null
+		return this.values.get(path) ?? null
 	}
 
 	public get modePaths(): Set<string> {
@@ -81,66 +69,58 @@ export class MeterPolling {
 
 	public start(): void {
 		this.started = true
-		this.poll()
+		this.syncSubscription()
 	}
 
 	public stop(): void {
-		clearTimeout(this.timer)
-		this.timer = undefined
+		clearTimeout(this.requestTimer)
+		clearTimeout(this.maintenanceTimer)
+		this.requestTimer = undefined
+		this.maintenanceTimer = undefined
 		this.started = false
 		this.accepting = false
-		this.options.publish(Object.fromEntries([...this.values.keys()].map((id) => [id, null])))
+		this.slots = []
+		this.requests = []
+		const changed = new Set(this.values.keys())
 		this.values.clear()
-		this.options.define([])
+		if (changed.size) this.options.onValuesChanged(changed)
 	}
 
 	public receive(message: IncomingOscMessage): boolean {
 		if (message.path !== meterMetadata.commands.response) return false
 		if (!this.accepting || message.args.length % 2 !== 0 || !/^i+$/.test(message.typeTags)) return true
-		const updates: MeterVariableValues = {}
+		const changed = new Set<string>()
 		for (let index = 0; index < message.args.length; index += 2) {
 			const slot = message.args[index]
 			const value = message.args[index + 1]
 			if (typeof slot !== 'number' || !Number.isInteger(slot) || typeof value !== 'number') continue
 			const path = this.slots[slot]
 			if (!path) continue
-			this.received.add(slot)
-			const id = meterVariableId(path)
-			if (this.values.get(id) === value) continue
-			this.values.set(id, value)
-			updates[id] = value
+			if (this.values.get(path) === value) continue
+			this.values.set(path, value)
+			changed.add(path)
 		}
-		this.publish(updates)
+		if (changed.size) this.options.onValuesChanged(changed)
 		return true
 	}
 
-	private poll(): void {
-		this.timer = undefined
-		this.expireMissing()
-		this.accepting = false
-		this.received.clear()
+	private syncSubscription(): void {
 		this.updateSlots()
-		if (!this.targets.length) return
-		if (!this.requests.length || !this.options.send([this.clearPacket])) {
-			this.timer = setTimeout(() => this.poll(), POLL_INTERVAL_MS)
-			return
+		if (!this.maintenanceTimer && this.targets.length) {
+			this.maintenanceTimer = setTimeout(() => {
+				this.maintenanceTimer = undefined
+				this.syncSubscription()
+			}, MAINTENANCE_INTERVAL_MS)
 		}
-		this.timer = setTimeout(() => {
-			this.updateSlots()
-			this.accepting = this.requests.length > 0 && this.options.send(this.requests)
-			this.timer = setTimeout(() => this.poll(), POLL_INTERVAL_MS - CLEAR_DELAY_MS)
-		}, CLEAR_DELAY_MS)
-	}
+		if (this.accepting || this.requestTimer || !this.requests.length) return
+		if (!this.options.send([this.clearPacket])) return
 
-	private expireMissing(): void {
-		const updates: MeterVariableValues = {}
-		for (const [slot, path] of this.slots.entries()) {
-			const id = meterVariableId(path)
-			if (this.received.has(slot) || this.values.get(id) === null) continue
-			this.values.set(id, null)
-			updates[id] = null
-		}
-		this.publish(updates)
+		this.requestTimer = setTimeout(() => {
+			this.updateSlots()
+			this.requestTimer = undefined
+			if (!this.requests.length) return
+			this.accepting = this.options.send(this.requests)
+		}, CLEAR_DELAY_MS)
 	}
 
 	private updateSlots(): void {
@@ -159,23 +139,7 @@ export class MeterPolling {
 		const slots = [...paths]
 		if (slots.length === this.slots.length && slots.every((path, index) => path === this.slots[index])) return
 
-		const definitions = new Map(slots.map((path) => [meterVariableId(path), `Meter raw ${path}`] as const))
-		const removed: MeterVariableValues = {}
-		for (const id of this.values.keys()) {
-			if (definitions.has(id)) continue
-			this.values.delete(id)
-			removed[id] = null
-		}
-		this.publish(removed)
-		this.options.define(definitions)
-		const added: MeterVariableValues = {}
-		for (const id of definitions.keys()) {
-			if (this.values.has(id)) continue
-			this.values.set(id, null)
-			added[id] = null
-		}
-		this.publish(added)
-
+		this.accepting = false
 		this.slots = slots
 		this.requests = slots.map((path, slot) =>
 			Buffer.concat([
@@ -184,10 +148,14 @@ export class MeterPolling {
 				encodeOscString(path),
 			]),
 		)
-	}
 
-	private publish(values: MeterVariableValues): void {
-		if (Object.keys(values).length) this.options.publish(values)
+		const removed = new Set<string>()
+		for (const path of this.values.keys()) {
+			if (paths.has(path)) continue
+			this.values.delete(path)
+			removed.add(path)
+		}
+		if (removed.size) this.options.onValuesChanged(removed)
 	}
 
 	private resolveTarget(path: string): MeterTarget {

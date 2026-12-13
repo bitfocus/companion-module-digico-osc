@@ -123,7 +123,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Aux_Outputs/*/EQ/GR_meter_2,Float,255,255,RW,Aux output dynamics band 2 gain-reduction meter reading,,1
 /Aux_Outputs/*/EQ/GR_meter_3,Float,255,255,RW,Aux output dynamics band 3 gain-reduction meter reading,,1
 /Aux_Outputs/*/EQ/GR_meter_4,Float,255,255,RW,Aux output dynamics band 4 gain-reduction meter reading,,1
-/Aux_Outputs/*/fader,Float,-150,10,RW,Aux output fader level.,dB,1
+/Aux_Outputs/*/fader,Float,-150,10,RW,Aux output fader level,dB,1
 /Aux_Outputs/*/fader_meter/left,Float,2,2,RW,Aux output left-channel meter reading,,1
 /Aux_Outputs/*/fader_meter/right,Float,2,2,RW,Aux output right-channel meter reading,,1
 /Aux_Outputs/*/Filters/hi_filter_freq,Float,20,20000,RW,High-pass filter cutoff frequency,Hz,1
@@ -133,7 +133,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Aux_Outputs/*/hard_mute,BFloat,0,1,RW,Hard mute state,,1
 /Aux_Outputs/*/Insert/insert_A_in,BFloat,0,1,RW,Insert A enable state,,1
 /Aux_Outputs/*/Insert/insert_B_in,BFloat,0,1,RW,Insert B enable state,,1
-/Aux_Outputs/*/mute,BFloat,0,1,RW,Aux output mute state.,,1
+/Aux_Outputs/*/mute,BFloat,0,1,RW,Aux output mute state,,1
 /Aux_Outputs/*/Output/dir_meter/left,Float,0,0,RW,Aux output left-channel meter reading,,1
 /Aux_Outputs/*/Output/dir_meter/right,Float,0,0,RW,Aux output right-channel meter reading,,1
 /Aux_Outputs/*/Output/meter/centre,Float,0,0,RW,Aux output centre-channel meter reading,,1
@@ -162,10 +162,10 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Console/Matrix_Inputs/*/send_levels,Float,-150,0,RW,Send level values for selected items,,1
 /Console/Matrix_Inputs/*/send_ons,BInt,0,1,,Send enable states for selected items - MAYBE?,,1
 /Console/Matrix_Outputs,Int,0,64,R,Reports the number of matrix outputs configured on the console,,1
-/Console/Multis,Int,0,256,R,Reports the number of multis configured on the console.,,1
-/Console/Name,String,,,R,Console name.,,1
+/Console/Multis,Int,0,256,R,Reports the number of multis configured on the console,,1
+/Console/Name,String,,,R,Console name,,1
 /Console/Session/!,Int,0,0,,Notification that a new Session has loaded - MAYBE?,,1
-/Console/Session/Filename,String,,,R,Name of the current session file.,,1
+/Console/Session/Filename,String,,,R,Name of the current session file,,1
 /Console/Talkback_Outputs,Int,2,2,,Reports the number of talkback outputs configured on the console,,1
 /Control_Groups/*/aux_send,Float,-18,18,RW,Aux send level,dB,1
 /Control_Groups/*/fader,Float,-150,10,RW,Control Group fader level,dB,1
@@ -206,7 +206,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Graphic_EQ/*/geq_gain_32,Float,-12,12,RW,Graphic EQ band 32 gain,dB,1
 /Graphic_EQ/*/geq_in,BFloat,0,1,RW,Graphic EQ enable state,,1
 /Graphic_EQ/*/input_meter,Int,,,,Graphic EQ input meter,,1
-/Graphic_EQ/*/name,String,,,RW,Graphic EQ name.,,1
+/Graphic_EQ/*/name,String,,,RW,Graphic EQ name,,1
 /Graphic_EQ/*/output_meter,Int,,,,Graphic EQ output meter,,1
 /Group_Outputs/*/Dynamics/gate_meter,Int,,,,Group output dynamics gate meter,,1
 /Group_Outputs/*/alternate_solo,Float,0,1,,Group output alternate solo state - MAYBE?,,1
@@ -215,7 +215,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Group_Outputs/*/Aux_Send/*/send_on,BFloat,0,1,RW,Send enable state,,1
 /Group_Outputs/*/Aux_Send/*/send_pan,Float,-1,1,RW,Send pan position,,1
 /Group_Outputs/*/Aux_Send/*/send_pre-post,Float,0,2,RW,Send pre-fader or post-fader tap point,,1
-/Group_Outputs/*/Buss_Trim/name,String,,,RW,Group output name.,,1
+/Group_Outputs/*/Buss_Trim/name,String,,,RW,Group output name,,1
 /Group_Outputs/*/Buss_Trim/phase,BFloat,0,1,RW,Group output signal polarity (phase) state,,1
 /Group_Outputs/*/Buss_Trim/post_meter,Float,2,2,RW,Group output post-fader signal meter reading,,1
 /Group_Outputs/*/Buss_Trim/post_meter/right,Float,2,2,RW,Group output right-channel meter reading,,1
@@ -336,7 +336,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Group_Outputs/*/EQ/GR_meter_2,Float,255,255,RW,Group output dynamics band 2 gain-reduction meter reading,,1
 /Group_Outputs/*/EQ/GR_meter_3,Float,255,255,RW,Group output dynamics band 3 gain-reduction meter reading,,1
 /Group_Outputs/*/EQ/GR_meter_4,Float,255,255,RW,Group output dynamics band 4 gain-reduction meter reading,,1
-/Group_Outputs/*/fader,Float,-150,10,RW,Group output fader level.,dB,1
+/Group_Outputs/*/fader,Float,-150,10,RW,Group output fader level,dB,1
 /Group_Outputs/*/fader_meter/left,Float,2,2,RW,Group output left-channel meter reading,,1
 /Group_Outputs/*/fader_meter/right,Float,2,2,RW,Group output right-channel meter reading,,1
 /Group_Outputs/*/Filters/hi_filter_freq,Float,20,20000,RW,High-pass filter cutoff frequency,,1
@@ -348,7 +348,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Group_Outputs/*/hard_mute,BFloat,0,1,RW,Hard mute state,,1
 /Group_Outputs/*/Insert/insert_A_in,BFloat,0,1,RW,Insert A enable state,,1
 /Group_Outputs/*/Insert/insert_B_in,BFloat,0,1,RW,Insert B enable state,,1
-/Group_Outputs/*/mute,BFloat,0,1,RW,Group output mute state.,,1
+/Group_Outputs/*/mute,BFloat,0,1,RW,Group output mute state,,1
 /Group_Outputs/*/Output/dir_meter/left,Float,0,0,RW,Group output left-channel meter reading,,1
 /Group_Outputs/*/Output/dir_meter/right,Float,0,0,RW,Group output right-channel meter reading,,1
 /Group_Outputs/*/Output/meter/centre,Float,0,0,RW,Group output centre-channel meter reading,,1
@@ -361,7 +361,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Group_Outputs/*/Output/meter4,Float,0,0,RW,Group output output meter 4 reading,,1
 /Group_Outputs/*/sends_to_faders,Float,0,1,RW,Sends-to-faders mode state,,1
 /Group_Outputs/*/sends_to_rotaries,Float,0,1,RW,Sends-to-rotaries mode state,,1
-/Group_Outputs/*/solo,Float,0,1,RW,Group output solo state.,,1
+/Group_Outputs/*/solo,Float,0,1,RW,Group output solo state,,1
 /Group_Outputs/*/solo_1_or_2,Float,0,2,RW,"Group output solo bus routing: Solo 1, Solo 2, or both",,1
 /Input_Channels/*/Aux_Send/*/send_level,Float,-150,10,RW,Send level,dB,1
 /Input_Channels/*/Aux_Send/*/send_on,BFloat,0,1,RW,Send enable state,,1
@@ -378,7 +378,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Input_Channels/*/Channel_Input/input_type,Float,0,2,,Input source type (mic/line) - MAYBE?,,1
 /Input_Channels/*/Channel_Input/input_pad,BFloat,0,1,RW,Input pad state,,1
 /Input_Channels/*/Channel_Input/main/alt_in,BFloat,0,1,RW,Main or alternate input selection,,1
-/Input_Channels/*/Channel_Input/name,String,,,RW,Input channel name.,,1
+/Input_Channels/*/Channel_Input/name,String,,,RW,Input channel name,,1
 /Input_Channels/*/Channel_Input/phantom,BFloat,0,1,RW,48 V phantom power state,,1
 /Input_Channels/*/Channel_Input/phase,BFloat,0,1,RW,Input channel signal polarity (phase) state,,1
 /Input_Channels/*/Channel_Input/post_meter/left,Int,,,,Input channel input post meter left,,1
@@ -504,7 +504,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Input_Channels/*/Output/meter/right,Int,,,,Input output meter right,,1
 /Input_Channels/*/Output/meter2,Int,,,,Input output meter 2,,1
 /Input_Channels/*/Output/meter4,Int,,,,Input output meter 4,,1
-/Input_Channels/*/fader,Float,-150,10,RW,Input channel fader level.,dB,1
+/Input_Channels/*/fader,Float,-150,10,RW,Input channel fader level,dB,1
 /Input_Channels/*/Filters/hi_filter_freq,Float,20,20000,RW,High-pass filter cutoff frequency,,1
 /Input_Channels/*/Filters/hi_filter_in,BFloat,0,1,RW,High-pass filter enable state,,1
 /Input_Channels/*/Filters/lo_filter_freq,Float,20,20000,RW,Low-pass filter cutoff frequency,,1
@@ -515,19 +515,19 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Input_Channels/*/Group_Send/*/group,Float,0,1,,Group send assignment state - MAYBE?,,1
 /Input_Channels/*/Insert/insert_A_in,BFloat,0,1,RW,Insert A enable state,,1
 /Input_Channels/*/Insert/insert_B_in,BFloat,0,1,RW,Insert B enable state,,1
-/Input_Channels/*/mute,BFloat,0,1,RW,Input channel mute state.,,1
+/Input_Channels/*/mute,BFloat,0,1,RW,Input channel mute state,,1
 /Input_Channels/*/Panner/f-b,Float,0,1,RW,Front-to-back pan position,,1
 /Input_Channels/*/Panner/pan,Float,-1,1,RW,Input channel pan position,,1
-/Input_Channels/*/solo,BFloat,0,1,RW,Input channel solo state.,,1
+/Input_Channels/*/solo,BFloat,0,1,RW,Input channel solo state,,1
 /Layout/Layout/Banks/!,Int,0,0,,Command trigger or query response - MAYBE?,,1
-/Matrix_Inputs/*/Channel_Input/name,String,,,RW,Matrix input name.,,1
+/Matrix_Inputs/*/Channel_Input/name,String,,,RW,Matrix input name,,1
 /Matrix_Inputs/*/Matrix_Send/*/send_level,Float,-150,10,RW,Send level,dB,1
 /Matrix_Inputs/*/Matrix_Send/*/send_on,BFloat,0,1,RW,Send enable state,,1
 /Matrix_Inputs/*/send_levels,Float,-150,10,,Get all values for a selected Matrix - MAYBE?,dB,1
 /Matrix_Inputs/*/send_ons,BInt,0,1,,Get all values for a selected Matrix - MAYBE?,,1
 /Matrix_Outputs/*/Dynamics/gate_meter,Int,,,,Matrix output dynamics gate meter,,1
 /Matrix_Outputs/*/alternate_solo,BFloat,0,1,,Matrix output alternate solo state - MAYBE?,,1
-/Matrix_Outputs/*/Buss_Trim/name,String,,,RW,Matrix output name.,,1
+/Matrix_Outputs/*/Buss_Trim/name,String,,,RW,Matrix output name,,1
 /Matrix_Outputs/*/Buss_Trim/phase,BFloat,0,1,RW,Matrix output signal polarity (phase) state,,1
 /Matrix_Outputs/*/Buss_Trim/post_meter,Float,2,2,RW,Matrix output post-fader signal meter reading,,1
 /Matrix_Outputs/*/Buss_Trim/post_meter/right,Float,2,2,RW,Matrix output right-channel meter reading,,1
@@ -658,7 +658,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Matrix_Outputs/*/hard_mute,BFloat,0,1,RW,Hard mute state,,1
 /Matrix_Outputs/*/Insert/insert_A_in,BFloat,0,1,RW,Insert A enable state,,1
 /Matrix_Outputs/*/Insert/insert_B_in,BFloat,0,1,RW,Insert B enable state,,1
-/Matrix_Outputs/*/mute,BFloat,0,1,RW,Matrix output mute state.,,1
+/Matrix_Outputs/*/mute,BFloat,0,1,RW,Matrix output mute state,,1
 /Matrix_Outputs/*/Output/dir_meter/left,Float,0,0,RW,Matrix output left-channel meter reading,,1
 /Matrix_Outputs/*/Output/dir_meter/right,Float,0,0,RW,Matrix output right-channel meter reading,,1
 /Matrix_Outputs/*/Output/meter/centre,Float,0,0,RW,Matrix output centre-channel meter reading,,1
@@ -674,8 +674,8 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Meters/clear,,,,W,Clear meters,,1
 /Meters/request/*,String,,,W,Request meter data for the selected item,,1
 /Meters/values,Int,,,,Meter reply as alternating slot and raw integer pairs,,1
-/Multis/*/fader,Float,-150,10,RW,Multi channel fader level.,dB,1
-/Multis/*/mute,BFloat,0,1,RW,Multi channel mute state.,,1
-/Multis/*/name,String,,,RW,Multi channel name.,,1
-/Multis/*/solo,BFloat,0,1,RW,Multi channel solo state.,,1
+/Multis/*/fader,Float,-150,10,RW,Multi channel fader level,dB,1
+/Multis/*/mute,BFloat,0,1,RW,Multi channel mute state,,1
+/Multis/*/name,String,,,RW,Multi channel name,,1
+/Multis/*/solo,BFloat,0,1,RW,Multi channel solo state,,1
 /TalkBack_Input/Channel_Input/analog_gain,,,,,Analog preamp gain,,1

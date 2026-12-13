@@ -23,32 +23,32 @@ Use **DiGiCo Pad**, rather than **Other OSC**, to access DiGiCo's remote-control
 
 In the **Commands Allowed** section at the bottom of External Control, select **Load** and choose the file for your console family. If an incorrect command set is already loaded, select **Clear All** first.
 
-| Console family                | Commands Allowed file                        |
-| ----------------------------- | -------------------------------------------- |
-| SD8, SD9, SD11, SD12, SD12-96 | `iPadv2sd8-9-11-12`                          |
-| Quantum                       | `ipad_q3` (the iPad v2 Quantum command file) |
+| Console family       | Commands Allowed file                        |
+| -------------------- | -------------------------------------------- |
+| SD8, SD9, SD11, SD12 | `iPadv2sd8-9-11-12`                          |
+| Quantum              | `ipad_q3` (the iPad v2 Quantum command file) |
 
 After loading, confirm the command list is populated and **No commands are enabled** is no longer shown.
 
-### 4. Configure the DiGiCo module
-
-In the module, use the console's **Local IP Address** from the External Control window as the destination, and set the ports as follows:
-
-| Module setting   | Value                        |
-| ---------------- | ---------------------------- |
-| Receive Port     | `7000`                       |
-| Transmit Port    | `7001`                       |
-| Mixer IP Address | Console **Local IP Address** |
-
-The port numbers are from the console's perspective: its **Rcv 7001** receives Companion commands, and its **Send 7000** sends console feedback to the Companion computer.
-
-### 5. Check the connection settings
+### 4. Check the connection settings
 
 - External Control and the DiGiCo Pad device are enabled.
 - The DiGiCo Pad IP address is the Companion computer's IP address.
 - **Bundles**: Off.
 - **Suppress OSC Retransmit**: On.
 - The correct Commands Allowed file is loaded and its commands are enabled.
+
+### 5. Configure the Companion DiGiCo module
+
+In the module, use the console's **Local IP Address** from the External Control window as the destination, and set the ports as follows:
+
+| Module setting | Value                          |
+| -------------- | ------------------------------ |
+| Receive Port   | `7000`                         |
+| Transmit Port  | `7001`                         |
+| Mixer IP       | Console's **Local IP Address** |
+
+The port numbers are from the console's perspective: its **Rcv 7001** receives Companion commands, and its **Send 7000** sends console feedback to the Companion computer.
 
 ### 6. Add an iPad at the same time (optional)
 
@@ -81,14 +81,8 @@ The module provides count variables for channel and entity families, plus **File
 
 ### Meter variables
 
-To add a button-local meter variable, open the button's **Local Variables** and use **Browse Variables**. Search for **Post Meter** and pick **[Input Channels] Channel Input/Post Meter/Left**, then select the input channel. For stereo inputs, the matching **Right** feedback can supply a second variable.
+To add a button-local meter variable, open the button's **Local Variables** and use **Browse Variables**. e.g. Search for **Post Meter** and pick **[Input Channels] Channel Input/Post Meter/Left**, then select the input channel. For stereo inputs, the matching **Right** feedback can supply a second variable.
 
-To request a meter independently of a button, enter one concrete address per line in **Meter OSC paths** in the connection settings. For example, `/Input_Channels/1/Channel_Input/post_meter/left` creates the connection variable `meter_input_channels_1_channel_input_post_meter_left`.
+The meter feedbacks selected in **Local Variables** determine which meters the module requests.
 
-The module uses cached channel modes to add the right side for stereo inputs. Mono inputs and inputs whose mode is unknown use the left side. Feedbacks and connection variables use the raw integer returned by the console and clear when the meter stops replying. The OSC encoding has yet to be calibrated to dB. Polling is idle when no meters are selected.
-
-Meter paths come from `digico_osc.csv`. The protocol commands, meter path pattern, and stereo pairs are defined in `src/meter-command-metadata.json`. Some addresses were inferred from the DOSC labels and may depend on the console model, loaded commands and channel mode. The captures confirm the input post-meter left path, dynamics gain reduction bands 1 and 4, dynamics gate, and EQ gain reduction band 1.
-
-**Output/Meter2** and **Output/Meter4** are named output taps in the DiGiCo DOSC. Their speaker or bus assignments remain unverified.
-
-With the iPad relay enabled, meter polling requires a separate DiGiCo Pad entry on the console. Set **Meter Receive Port with iPad** to that entry's **Send** port and **Meter Transmit Port with iPad** to its **Rcv** port. Use different ports from the relay's console connection. When a selected meter is paused because those ports are unset, the module logs a warning. For a single-client test, turn off **Enable simultaneous iPad connection** to use the regular console ports. Verify that the console supports two independent meter clients before enabling both, as the meter list clear might be shared on some firmware.
+With the iPad relay enabled, meter updates require a separate DiGiCo Pad entry on the console. Set **Meter Receive Port with iPad** to that entry's **Send** port and **Meter Transmit Port with iPad** to its **Rcv** port. Use different ports from the relay's console connection. When a selected meter is paused because those ports are unset, the module logs a warning. For a single-client test, turn off **Enable simultaneous iPad connection** to use the regular console ports.
