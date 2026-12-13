@@ -78,3 +78,17 @@ When upgrading the legacy **Change button color for macro state** feedback, its 
 ## Variables
 
 The module provides count variables for channel and entity families, plus **Filename** for the current console session filename. Counts update as the module discovers the console's available channels and records. Use the variable picker to see the exact variable names available for this connection.
+
+### Meter variables
+
+To add a button-local meter variable, open the button's **Local Variables** and use **Browse Variables**. Search for **Post Meter** and pick **[Input Channels] Channel Input/Post Meter/Left**, then select the input channel. For stereo inputs, the matching **Right** feedback can supply a second variable.
+
+To request a meter independently of a button, enter one concrete address per line in **Meter OSC paths** in the connection settings. For example, `/Input_Channels/1/Channel_Input/post_meter/left` creates the connection variable `meter_input_channels_1_channel_input_post_meter_left`.
+
+The module uses cached channel modes to add the right side for stereo inputs. Mono inputs and inputs whose mode is unknown use the left side. Feedbacks and connection variables use the raw integer returned by the console and clear when the meter stops replying. The OSC encoding has yet to be calibrated to dB. Polling is idle when no meters are selected.
+
+Meter paths come from `digico_osc.csv`. The protocol commands, meter path pattern, and stereo pairs are defined in `src/meter-command-metadata.json`. Some addresses were inferred from the DOSC labels and may depend on the console model, loaded commands and channel mode. The captures confirm the input post-meter left path, dynamics gain reduction bands 1 and 4, dynamics gate, and EQ gain reduction band 1.
+
+**Output/Meter2** and **Output/Meter4** are named output taps in the DiGiCo DOSC. Their speaker or bus assignments remain unverified.
+
+With the iPad relay enabled, meter polling requires a separate DiGiCo Pad entry on the console. Set **Meter Receive Port with iPad** to that entry's **Send** port and **Meter Transmit Port with iPad** to its **Rcv** port. Use different ports from the relay's console connection. When a selected meter is paused because those ports are unset, the module logs a warning. For a single-client test, turn off **Enable simultaneous iPad connection** to use the regular console ports. Verify that the console supports two independent meter clients before enabling both, as the meter list clear might be shared on some firmware.

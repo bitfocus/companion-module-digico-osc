@@ -1,7 +1,7 @@
 import { InstanceStatus, createModuleLogger, type OSCSomeArguments, type SharedUdpSocket } from '@companion-module/base'
 import type ModuleInstance from './main.js'
 import type { ModuleConfig } from './config.js'
-import { decodeOscPacket, OSC_QUERY_TIMEOUT_MS } from './osc.js'
+import { decodeOscPacket, encodeOscString, OSC_QUERY_TIMEOUT_MS, type IncomingOscMessage } from './osc.js'
 
 const logger = createModuleLogger('osc')
 type QueuedOscMessage = {
@@ -20,13 +20,7 @@ type PendingQuery = {
 }
 
 function encodeOscQuery(path: string, index?: number): Buffer {
-	const encodePaddedString = (value: string): Buffer => {
-		const bytes = Buffer.from(value, 'utf8')
-		const result = Buffer.alloc((bytes.length + 4) & ~3)
-		bytes.copy(result)
-		return result
-	}
-	const parts = [encodePaddedString(path), encodePaddedString(index === undefined ? ',' : ',i')]
+	const parts = [encodeOscString(path), encodeOscString(index === undefined ? ',' : ',i')]
 	if (index !== undefined) {
 		const value = Buffer.alloc(4)
 		value.writeInt32BE(index)
@@ -55,10 +49,11 @@ export class digico {
 	constructor(
 		private readonly instance: ModuleInstance,
 		private readonly config: ModuleConfig,
+		private readonly onDedicatedMessage?: (message: IncomingOscMessage) => void,
 	) {
 		this.socket = instance.createSharedUdpSocket('udp4', (packet, remote) => {
 			if (!this.stopped && remote.address === this.config.ip) {
-				instance.forwardConsoleOscPacket(packet)
+				if (!this.onDedicatedMessage) instance.forwardConsoleOscPacket(packet)
 				this.receiveQueue.push(packet)
 				this.wakeReceiveQueue()
 			}
@@ -72,8 +67,10 @@ export class digico {
 				this.receiveSocketUnavailable = true
 				this.activeQueryPath = undefined
 				this.wakeSendQueue()
-				instance.updateStatus(InstanceStatus.UnknownError, `OSC receive socket error: ${error.message}`)
-				logger.error(`OSC receive socket error: ${error.message}`)
+				if (!this.onDedicatedMessage)
+					instance.updateStatus(InstanceStatus.UnknownError, `OSC receive socket error: ${error.message}`)
+				const socket = this.onDedicatedMessage ? 'Meter' : 'OSC'
+				logger.error(`${socket} receive socket error: ${error.message}`)
 			} else {
 				logger.warn(`OSC UDP send error: ${error.message}`)
 			}
@@ -82,7 +79,7 @@ export class digico {
 			this.receiveSocketListening = true
 			this.receiveSocketUnavailable = false
 			if (this.pendingQueries.size === 0) this.activeQueryPath = undefined
-			logger.debug(`Listening on UDP ${config.receivePort}`)
+			logger.debug(`Listening${this.onDedicatedMessage ? ' for meter OSC' : ''} on UDP ${config.receivePort}`)
 		})
 		this.socket.bind(config.receivePort)
 		this.sendWorker = this.runSendQueue()
@@ -93,6 +90,24 @@ export class digico {
 		if (!this.stopped) {
 			this.sendQueue.push({ path, args })
 			this.wakeSendQueue()
+		}
+	}
+
+	public sendOscPackets(packets: readonly Buffer[]): boolean {
+		if (this.stopped || !this.receiveSocketListening) return false
+		try {
+			for (const packet of packets) {
+				this.socket.send(packet, this.config.transmitPort, this.config.ip)
+				for (const message of decodeOscPacket(packet)) {
+					logger.debug(
+						`-> ${this.config.ip}:${this.config.transmitPort} ${message.path} ${JSON.stringify(message.args)}`,
+					)
+				}
+			}
+			return true
+		} catch (error) {
+			logger.warn(`OSC packet send failed: ${String(error)}`)
+			return false
 		}
 	}
 
@@ -192,13 +207,14 @@ export class digico {
 			}
 			try {
 				for (const message of decodeOscPacket(packet)) {
-					this.clearPendingQueries(message.path, message.args.length > 0)
+					if (!this.onDedicatedMessage) this.clearPendingQueries(message.path, message.args.length > 0)
 					const typedArgs = message.args.map((value, index) => ({ type: message.typeTags[index] ?? '?', value }))
 					const encodingNote = message.encoding === 'untagged-meter-float' ? ' (DiGiCo untagged meter float)' : ''
-					if (!this.instance.shouldSuppressIpadFilenameReply(message.path)) {
+					if (this.onDedicatedMessage || !this.instance.shouldSuppressIpadFilenameReply(message.path)) {
 						logger.debug(`<- ${message.path} ${JSON.stringify(typedArgs)}${encodingNote}`)
 					}
-					this.instance.onOscMessage(message.path, message.args)
+					if (this.onDedicatedMessage) this.onDedicatedMessage(message)
+					else if (!this.instance.onMeterMessage(message)) this.instance.onOscMessage(message.path, message.args)
 				}
 			} catch (error) {
 				const preview = packet.subarray(0, 128)
@@ -257,6 +273,10 @@ export class digico {
 	}
 }
 
-export function createMixer(instance: ModuleInstance, config: ModuleConfig): digico {
-	return new digico(instance, config)
+export function createMixer(
+	instance: ModuleInstance,
+	config: ModuleConfig,
+	onDedicatedMessage?: (message: IncomingOscMessage) => void,
+): digico {
+	return new digico(instance, config, onDedicatedMessage)
 }

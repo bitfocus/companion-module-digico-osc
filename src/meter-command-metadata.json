@@ -1,0 +1,17 @@
+{
+	"commands": {
+		"clear": "/Meters/clear",
+		"request": "/Meters/request/*",
+		"response": "/Meters/values"
+	},
+	"targetPathPattern": "/(?:[^/]*_)?meter(?:_?[0-9]+)?(?:/|$)",
+	"stereoPairs": {
+		"/Console/Input_Channels/modes": {
+			"/Input_Channels/*/Channel_Input/post_meter/left": "/Input_Channels/*/Channel_Input/post_meter/right",
+			"/Input_Channels/*/Channel_Input/pre_meter/left": "/Input_Channels/*/Channel_Input/pre_meter/right",
+			"/Input_Channels/*/Dynamics/input_meter/left": "/Input_Channels/*/Dynamics/input_meter/right",
+			"/Input_Channels/*/Output/meter/left": "/Input_Channels/*/Output/meter/right",
+			"/Input_Channels/*/fader_meter/left": "/Input_Channels/*/fader_meter/right"
+		}
+	}
+}

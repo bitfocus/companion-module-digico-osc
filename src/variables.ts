@@ -1,5 +1,6 @@
 import type ModuleInstance from './main.js'
 import { entityRoots } from './entityRecords.js'
+import type { MeterVariableId } from './meters.js'
 
 export const PARAMETER_MAXIMUMS = {
 	input_channels: 'Input Channels',
@@ -20,12 +21,16 @@ export const MODULE_VARIABLES = {
 
 export type ParameterMaximumKey = keyof typeof PARAMETER_MAXIMUMS
 export type ModuleVariableKey = keyof typeof MODULE_VARIABLES
-export type VariablesSchema = Record<ModuleVariableKey, string>
+export type VariablesSchema = Record<ModuleVariableKey, string> & Record<MeterVariableId, number | null>
 
-export function UpdateVariableDefinitions(self: ModuleInstance): void {
-	const definitions = {} as Record<ModuleVariableKey, { name: string }>
+export function UpdateVariableDefinitions(
+	self: ModuleInstance,
+	meters: Iterable<[MeterVariableId, string]> = [],
+): void {
+	const definitions = {} as Record<keyof VariablesSchema, { name: string }>
 	for (const [key, label] of Object.entries(MODULE_VARIABLES) as Array<[ModuleVariableKey, string]>) {
 		definitions[key] = { name: label }
 	}
+	for (const [id, name] of meters) definitions[id] = { name }
 	self.setVariableDefinitions(definitions)
 }

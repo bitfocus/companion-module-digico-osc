@@ -1,4 +1,5 @@
 osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
+/Aux_Outputs/*/Dynamics/gate_meter,Int,,,,Aux output dynamics gate meter,,1
 /Aux_Outputs/*/alternate_solo,Float,0,1,,Aux output alternate solo state - MAYBE?,,1
 /Aux_Outputs/*/auto_solo,Float,0,3,RW,"Aux output automatic solo routing selection: OFF, Solo 1, Solo 2, or both",,1
 /Aux_Outputs/*/Buss_Trim/name,String,,,RW,Aux output name,,1
@@ -163,7 +164,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Console/Matrix_Outputs,Int,0,64,R,Reports the number of matrix outputs configured on the console,,1
 /Console/Multis,Int,0,256,R,Reports the number of multis configured on the console.,,1
 /Console/Name,String,,,R,Console name.,,1
-/Console/Session/!,Int,0,0,,Command trigger or query response - MAYBE?,,1
+/Console/Session/!,Int,0,0,,Notification that a new Session has loaded - MAYBE?,,1
 /Console/Session/Filename,String,,,R,Name of the current session file.,,1
 /Console/Talkback_Outputs,Int,2,2,,Reports the number of talkback outputs configured on the console,,1
 /Control_Groups/*/aux_send,Float,-18,18,RW,Aux send level,dB,1
@@ -204,7 +205,10 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Graphic_EQ/*/geq_gain_31,Float,-12,12,RW,Graphic EQ band 31 gain,dB,1
 /Graphic_EQ/*/geq_gain_32,Float,-12,12,RW,Graphic EQ band 32 gain,dB,1
 /Graphic_EQ/*/geq_in,BFloat,0,1,RW,Graphic EQ enable state,,1
+/Graphic_EQ/*/input_meter,Int,,,,Graphic EQ input meter,,1
 /Graphic_EQ/*/name,String,,,RW,Graphic EQ name.,,1
+/Graphic_EQ/*/output_meter,Int,,,,Graphic EQ output meter,,1
+/Group_Outputs/*/Dynamics/gate_meter,Int,,,,Group output dynamics gate meter,,1
 /Group_Outputs/*/alternate_solo,Float,0,1,,Group output alternate solo state - MAYBE?,,1
 /Group_Outputs/*/auto_solo,Float,0,3,RW,"Group output automatic solo routing selection: OFF, Solo 1, Solo 2, or both",,1
 /Group_Outputs/*/Aux_Send/*/send_level,Float,-150,10,RW,Send level,dB,1
@@ -377,8 +381,16 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Input_Channels/*/Channel_Input/name,String,,,RW,Input channel name.,,1
 /Input_Channels/*/Channel_Input/phantom,BFloat,0,1,RW,48 V phantom power state,,1
 /Input_Channels/*/Channel_Input/phase,BFloat,0,1,RW,Input channel signal polarity (phase) state,,1
+/Input_Channels/*/Channel_Input/post_meter/left,Int,,,,Input channel input post meter left,,1
+/Input_Channels/*/Channel_Input/post_meter/right,Int,,,,Input channel input post meter right,,1
+/Input_Channels/*/Channel_Input/pre_meter/left,Int,,,,Input channel input pre meter left,,1
+/Input_Channels/*/Channel_Input/pre_meter/right,Int,,,,Input channel input pre meter right,,1
 /Input_Channels/*/Channel_Input/stereo_mode,Float,1,2,RW,Input channel mono/stereo format,,1
 /Input_Channels/*/Channel_Input/trim,Float,-40,60,RW,Input channel digital input trim,dB,1
+/Input_Channels/*/Dynamics/GR_meter_1,Int,,,,Input Dynamics band 1 gain reduction,,1
+/Input_Channels/*/Dynamics/GR_meter_2,Int,,,,Input Dynamics band 2 gain reduction,,1
+/Input_Channels/*/Dynamics/GR_meter_3,Int,,,,Input Dynamics band 3 gain reduction,,1
+/Input_Channels/*/Dynamics/GR_meter_4,Int,,,,Input Dynamics band 4 gain reduction,,1
 /Input_Channels/*/Dynamics/comp_all_gain,Float,0,40,RW,Compressor overall makeup gain,dB,1
 /Input_Channels/*/Dynamics/comp_all_thresh,Float,-60,0,RW,Compressor overall threshold,dB,1
 /Input_Channels/*/Dynamics/comp_attack_1,Float,0.02,100,RW,Compressor band 1 attack time,ms,1000
@@ -423,11 +435,18 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Input_Channels/*/Dynamics/gate_freq_width,Float,0,255,RW,Gate/ducker frequency width,,1
 /Input_Channels/*/Dynamics/gate_hold,Float,2,2000,RW,Gate hold time,ms,1000
 /Input_Channels/*/Dynamics/gate_in,BFloat,0,1,RW,Gate enable state,,1
+/Input_Channels/*/Dynamics/gate_meter,Int,,,,Input dynamics gate meter,,1
 /Input_Channels/*/Dynamics/gate_range,Float,0,90,RW,Gate range,dB,1
 /Input_Channels/*/Dynamics/gate_release,Float,5,10000,RW,Gate release time,ms,1000
 /Input_Channels/*/Dynamics/gate_thresh,Float,-60,0,RW,Gate threshold,dB,1
 /Input_Channels/*/Dynamics/gate-duck-comp,Float,0,2,RW,Dynamics Mode - Maybe?,,1
+/Input_Channels/*/Dynamics/input_meter/left,Int,,,,Input dynamics input meter left,,1
+/Input_Channels/*/Dynamics/input_meter/right,Int,,,,Input dynamics input meter right,,1
 /Input_Channels/*/Dynamics/key_solo,Float,0,1,RW,Dynamics sidechain key solo/listen state,,1
+/Input_Channels/*/EQ/GR_meter_1,Int,,,,Input EQ band 1 gain reduction,,1
+/Input_Channels/*/EQ/GR_meter_2,Int,,,,Input EQ band 2 gain reduction,,1
+/Input_Channels/*/EQ/GR_meter_3,Int,,,,Input EQ band 3 gain reduction,,1
+/Input_Channels/*/EQ/GR_meter_4,Int,,,,Input EQ band 4 gain reduction,,1
 /Input_Channels/*/EQ/dynamic_eq_on_1,BFloat,0,1,RW,Dynamic EQ band 1 enable state,,1
 /Input_Channels/*/EQ/dynamic_eq_on_2,BFloat,0,1,RW,Dynamic EQ band 2 enable state,,1
 /Input_Channels/*/EQ/dynamic_eq_on_3,BFloat,0,1,RW,Dynamic EQ band 3 enable state,,1
@@ -477,11 +496,21 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Input_Channels/*/EQ/eq_thresh_2,Float,-60,0,RW,EQ band 2 dynamic EQ threshold,dB,1
 /Input_Channels/*/EQ/eq_thresh_3,Float,-60,0,RW,EQ band 3 dynamic EQ threshold,dB,1
 /Input_Channels/*/EQ/eq_thresh_4,Float,-60,0,RW,EQ band 4 dynamic EQ threshold,dB,1
+/Input_Channels/*/Output/meter/LFE,Int,,,,Input output meter LFE,,1
+/Input_Channels/*/Output/meter/SL,Int,,,,Input output meter SL,,1
+/Input_Channels/*/Output/meter/SR,Int,,,,Input output meter SR,,1
+/Input_Channels/*/Output/meter/centre,Int,,,,Input output meter centre,,1
+/Input_Channels/*/Output/meter/left,Int,,,,Input output meter left,,1
+/Input_Channels/*/Output/meter/right,Int,,,,Input output meter right,,1
+/Input_Channels/*/Output/meter2,Int,,,,Input output meter 2,,1
+/Input_Channels/*/Output/meter4,Int,,,,Input output meter 4,,1
 /Input_Channels/*/fader,Float,-150,10,RW,Input channel fader level.,dB,1
 /Input_Channels/*/Filters/hi_filter_freq,Float,20,20000,RW,High-pass filter cutoff frequency,,1
 /Input_Channels/*/Filters/hi_filter_in,BFloat,0,1,RW,High-pass filter enable state,,1
 /Input_Channels/*/Filters/lo_filter_freq,Float,20,20000,RW,Low-pass filter cutoff frequency,,1
 /Input_Channels/*/Filters/lo_filter_in,BFloat,0,1,RW,Low-pass filter enable state,,1
+/Input_Channels/*/fader_meter/left,Int,,,,Input fader meter left,,1
+/Input_Channels/*/fader_meter/right,Int,,,,Input fader meter right,,1
 /Input_Channels/*/group_sends,Int,0,0,,Group send states - MAYBE?,,1
 /Input_Channels/*/Group_Send/*/group,Float,0,1,,Group send assignment state - MAYBE?,,1
 /Input_Channels/*/Insert/insert_A_in,BFloat,0,1,RW,Insert A enable state,,1
@@ -496,6 +525,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Matrix_Inputs/*/Matrix_Send/*/send_on,BFloat,0,1,RW,Send enable state,,1
 /Matrix_Inputs/*/send_levels,Float,-150,10,,Get all values for a selected Matrix - MAYBE?,dB,1
 /Matrix_Inputs/*/send_ons,BInt,0,1,,Get all values for a selected Matrix - MAYBE?,,1
+/Matrix_Outputs/*/Dynamics/gate_meter,Int,,,,Matrix output dynamics gate meter,,1
 /Matrix_Outputs/*/alternate_solo,BFloat,0,1,,Matrix output alternate solo state - MAYBE?,,1
 /Matrix_Outputs/*/Buss_Trim/name,String,,,RW,Matrix output name.,,1
 /Matrix_Outputs/*/Buss_Trim/phase,BFloat,0,1,RW,Matrix output signal polarity (phase) state,,1
@@ -643,7 +673,7 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Matrix_Outputs/*/solo_1_or_2,Float,0,2,RW,"Matrix output solo bus routing: Solo 1, Solo 2, or both",,1
 /Meters/clear,,,,W,Clear meters,,1
 /Meters/request/*,String,,,W,Request meter data for the selected item,,1
-/Meters/values,Int,0,10,RW,Meter values response,,1
+/Meters/values,Int,,,,Meter reply as alternating slot and raw integer pairs,,1
 /Multis/*/fader,Float,-150,10,RW,Multi channel fader level.,dB,1
 /Multis/*/mute,BFloat,0,1,RW,Multi channel mute state.,,1
 /Multis/*/name,String,,,RW,Multi channel name.,,1

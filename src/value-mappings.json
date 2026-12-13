@@ -22,10 +22,10 @@
 		"values": { "1": "Bell", "4": "High Shelf" }
 	},
 	"eq_curve_2": {
-		"values": { "1": "Bell" }
+		"values": { "1": "Bell", "4": "High Shelf" }
 	},
 	"eq_curve_3": {
-		"values": { "1": "Bell" }
+		"values": { "1": "Bell", "3": "Lo Shelf" }
 	},
 	"eq_curve_4": {
 		"values": { "1": "Bell", "3": "Lo Shelf" }

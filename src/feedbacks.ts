@@ -19,6 +19,7 @@ import {
 } from './commandTable.js'
 import { getMappedValue, getValueSelectorPath } from './valueMappings.js'
 import { getEntityRecordDefinition, hasEntityRoot } from './entityRecords.js'
+import { isMeterTarget } from './meters.js'
 
 export type FeedbackOptions = CompanionOptionValues
 export type FeedbacksSchema = Record<
@@ -38,7 +39,8 @@ function scaledFeedback(row: CommandRow, value: JsonValue): JsonValue {
 export function UpdateFeedbacks(self: ModuleInstance, rows: CommandRow[]): void {
 	const feedbacks: CompanionFeedbackDefinitions<FeedbacksSchema> = {}
 	for (const row of rows) {
-		if (!isReadable(row) || isNoArgs(row)) continue
+		const meter = isMeterTarget(row.oscPath)
+		if (!meter && (!isReadable(row) || isNoArgs(row))) continue
 		const entityRoot = row.oscPath.split('/').filter(Boolean)[0]
 		if (row.feedbackSchema === 'snapshotNote') {
 			const choices = self.getEntityChoices('Snapshots')
@@ -317,7 +319,12 @@ export function UpdateFeedbacks(self: ModuleInstance, rows: CommandRow[]): void 
 							: (feedback.options[`index_${axis + 1}`] ?? 1),
 					),
 				)
+				if (meter && indexes.some((index) => !Number.isSafeInteger(index) || index < 1)) {
+					self.releaseFeedbackValue(feedback.id)
+					return null
+				}
 				const path = materializePath(row.oscPath, indexes)
+				if (meter) return self.readMeterFeedback(feedback.id, path)
 				self.watchFeedbackValue(feedback.id, path)
 				const value = (await self.getOscValueOrQuery(path)) ?? null
 				return scaledFeedback(row, value)

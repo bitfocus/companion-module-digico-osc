@@ -8,6 +8,13 @@ export type IncomingOscMessage = {
 	encoding?: 'untagged-meter-float' | 'address-only'
 }
 
+export function encodeOscString(value: string): Buffer {
+	const bytes = Buffer.from(value, 'utf8')
+	const result = Buffer.alloc((bytes.length + 4) & ~3)
+	bytes.copy(result)
+	return result
+}
+
 function readPaddedString(packet: Buffer, offset: number, field: string): { value: string; next: number } {
 	if (offset < 0 || offset >= packet.length) throw new Error(`${field} is missing at byte offset ${offset}`)
 	const end = packet.indexOf(0, offset)
