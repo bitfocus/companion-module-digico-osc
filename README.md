@@ -9,7 +9,7 @@ You can also connect the DiGiCo iPad app to the module, by selecting iPad in the
 
 ## Version History
 
-### 2.2.0
+### 2.2.1
 
 - Add Metering (WIP)
 

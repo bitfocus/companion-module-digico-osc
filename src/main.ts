@@ -6,7 +6,7 @@ import {
 	type SomeCompanionConfigField,
 	createModuleLogger,
 } from '@companion-module/base'
-import { DEFAULT_CONFIG, GetConfigFields, type ModuleConfig } from './config.js'
+import { DEFAULT_CONFIG, GetConfigFields, IPAD_METER_WARNING, type ModuleConfig } from './config.js'
 import { IncomingActionRecorder } from './actionRecorder.js'
 import { UpdateActions, type ActionsSchema } from './actions.js'
 import { UpdateFeedbacks, type FeedbacksSchema } from './feedbacks.js'
@@ -38,8 +38,6 @@ export type ModuleSchema = {
 
 const logger = createModuleLogger('main')
 const delay = async (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-const METER_PORTS_REQUIRED =
-	'Meter updates are paused with the iPad relay enabled. Configure Meter Receive Port and Meter Transmit Port for a separate DiGiCo Pad device.'
 
 function truncateFloat(value: OSCValue): OSCValue {
 	return typeof value === 'number' && Number.isFinite(value) ? Math.trunc(value * 1_000_000) / 1_000_000 : value
@@ -61,7 +59,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	private selectorProviders: SelectorProvider[] = []
 	private mixer: digico | undefined
 	private ipadRelay: IpadRelay | undefined
-	private meterMixer: digico | undefined
 	private meters: MeterSubscription | undefined
 	private readonly dataStore = new Map<string, JsonValue>()
 	private readonly parameterChoiceCache = new Map<string, Array<{ id: number | string; label: string }>>()
@@ -82,7 +79,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	private handshakeComplete = false
 	private runtimeConfigError: string | undefined
 	private ipadRelayError: string | undefined
-	private meterPortWarningPending = false
 	private discoveryComplete = false
 	private definitionsRefreshPending = false
 
@@ -150,7 +146,12 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	}
 
 	public onMeterMessage(message: IncomingOscMessage): boolean {
-		return !this.config.ipadEnabled && (this.meters?.receive(message) ?? false)
+		return this.meters?.receive(message) ?? false
+	}
+
+	public setIpadConnected(connected: boolean): void {
+		if (connected) logger.warn(IPAD_METER_WARNING)
+		this.meters?.setIpadConnected(connected)
 	}
 
 	public shouldSuppressIpadFilenameReply(path: string): boolean {
@@ -702,38 +703,14 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	}
 
 	private configureMeters(): void {
-		const { ipadEnabled, meterReceivePort, meterTransmitPort } = this.config
-		if (ipadEnabled && !(meterReceivePort || meterTransmitPort)) {
-			this.meterPortWarningPending = true
-			this.syncMeterFeedbacks()
-			return
-		}
 		try {
-			if (ipadEnabled) {
-				const validPort = (port: number) => Number.isInteger(port) && port >= 1 && port <= 65535
-				if (
-					!validPort(meterReceivePort) ||
-					!validPort(meterTransmitPort) ||
-					[this.config.receivePort, this.config.ipadReceivePort].includes(meterReceivePort) ||
-					meterTransmitPort === this.config.transmitPort
-				)
-					throw new Error(METER_PORTS_REQUIRED)
-			}
 			this.meters = new MeterSubscription(this.commandRows, {
-				send: (packets) => (ipadEnabled ? this.meterMixer : this.mixer)?.sendOscPackets(packets) ?? false,
-				getCachedMode: (path) => this.dataStore.get(path),
+				send: (packets) => this.mixer?.sendOscPackets(packets) ?? false,
 				onValuesChanged: (paths) => {
 					const feedbackIds = [...this.meterFeedbackPaths].filter(([, path]) => paths.has(path)).map(([id]) => id)
 					if (feedbackIds.length) this.checkFeedbacksById(...feedbackIds)
 				},
 			})
-			if (ipadEnabled) {
-				this.meterMixer = createMixer(
-					this,
-					{ ...this.config, receivePort: meterReceivePort, transmitPort: meterTransmitPort },
-					(message) => this.meters?.receive(message),
-				)
-			}
 			this.syncMeterFeedbacks()
 		} catch (error) {
 			this.meters = undefined
@@ -743,22 +720,12 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	}
 
 	private syncMeterFeedbacks(): void {
-		if (this.meterPortWarningPending && this.meterFeedbackPaths.size) {
-			logger.warn(METER_PORTS_REQUIRED)
-			this.meterPortWarningPending = false
-		}
 		this.meters?.setFeedbackPaths(this.meterFeedbackPaths.values())
-		if (this.handshakeComplete) this.queryMeterModes()
-	}
-
-	private queryMeterModes(): void {
-		for (const path of this.meters?.modePaths ?? []) void this.getOscValueOrQuery(path)
 	}
 
 	private async discoverSelectors(generation: number): Promise<void> {
 		if (!this.mixer || !(await this.waitForConsole(generation))) return
 		if (generation !== this.discoveryGeneration) return
-		this.queryMeterModes()
 		this.meters?.start()
 		const consoleName = this.dataStore.get('/Console/Name')
 		logger.info(`Startup query /Console/Name: ${JSON.stringify(consoleName)}`)
@@ -892,7 +859,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 
 	private async stopRuntime(): Promise<void> {
 		this.discoveryGeneration++
-		this.meterPortWarningPending = false
 		const meters = this.meters
 		this.meters = undefined
 		meters?.stop()
@@ -903,8 +869,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 		this.definitionsTimer = undefined
 		await this.ipadRelay?.destroy()
 		this.ipadRelay = undefined
-		await this.meterMixer?.destroy()
-		this.meterMixer = undefined
 		await this.mixer?.destroy()
 		this.mixer = undefined
 	}
@@ -928,8 +892,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 			ipadIp: config?.ipadIp?.trim() || DEFAULT_CONFIG.ipadIp,
 			ipadTransmitPort: Number(config?.ipadTransmitPort) || DEFAULT_CONFIG.ipadTransmitPort,
 			ipadReceivePort: Number(config?.ipadReceivePort) || DEFAULT_CONFIG.ipadReceivePort,
-			meterReceivePort: Number(config?.meterReceivePort) || DEFAULT_CONFIG.meterReceivePort,
-			meterTransmitPort: Number(config?.meterTransmitPort) || DEFAULT_CONFIG.meterTransmitPort,
 		}
 	}
 }

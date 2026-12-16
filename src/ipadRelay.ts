@@ -2,9 +2,12 @@ import type { SharedUdpSocket } from '@companion-module/base'
 import { createModuleLogger } from '@companion-module/base'
 import type ModuleInstance from './main.js'
 import type { ModuleConfig } from './config.js'
+import meterMetadata from './meter-command-metadata.json' with { type: 'json' }
 import { decodeOscPacket } from './osc.js'
 
 const logger = createModuleLogger('ipad')
+// The app normally queries the session filename every two seconds.
+const IPAD_IDLE_MS = 10_000
 const SESSION_FILENAME_PATH = '/Console/Session/Filename'
 const SESSION_FILENAME_QUERY_PATH = `${SESSION_FILENAME_PATH}/?`
 
@@ -16,6 +19,7 @@ export class IpadRelay {
 	private bindFailed = false
 	private bound = false
 	private stopped = false
+	private idleTimer: ReturnType<typeof setTimeout> | undefined
 
 	constructor(
 		instance: ModuleInstance,
@@ -23,6 +27,12 @@ export class IpadRelay {
 	) {
 		this.socket = instance.createSharedUdpSocket('udp4', (packet, remote) => {
 			if (this.stopped || remote.address !== this.config.ipadIp) return
+			if (!this.idleTimer) instance.setIpadConnected(true)
+			clearTimeout(this.idleTimer)
+			this.idleTimer = setTimeout(() => {
+				this.idleTimer = undefined
+				instance.setIpadConnected(false)
+			}, IPAD_IDLE_MS)
 			const hasLoggedMessages = this.logPacket('iPad -> module', packet)
 			this.socket.send(packet, this.config.transmitPort, this.config.ip)
 			if (hasLoggedMessages)
@@ -63,6 +73,7 @@ export class IpadRelay {
 
 	public async destroy(): Promise<void> {
 		this.stopped = true
+		clearTimeout(this.idleTimer)
 		try {
 			await this.socketReady
 			if (this.bound) await new Promise<void>((resolve) => this.socket.close(resolve))
@@ -81,6 +92,7 @@ export class IpadRelay {
 		try {
 			let logged = false
 			for (const message of decodeOscPacket(packet)) {
+				if (message.path === meterMetadata.commands.response) continue
 				if (message.path === SESSION_FILENAME_PATH || message.path === SESSION_FILENAME_QUERY_PATH) continue
 				const values = message.args.map((value, index) => ({ type: message.typeTags[index] ?? '?', value }))
 				logger.debug(`${direction} ${message.path} ${JSON.stringify(values)}`)

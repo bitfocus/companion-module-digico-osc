@@ -83,6 +83,6 @@ The module provides count variables for channel and entity families, plus **File
 
 To add a button-local meter variable, open the button's **Local Variables** and use **Browse Variables**. e.g. Search for **Post Meter** and pick **[Input Channels] Channel Input/Post Meter/Left**, then select the input channel. For stereo inputs, the matching **Right** feedback can supply a second variable.
 
-The meter feedbacks selected in **Local Variables** determine which meters the module requests.
+**Meter Type** defaults to **Normal** for the current level. Select **Peak** for the peak level.
 
-With the iPad relay enabled, meter updates require a separate DiGiCo Pad entry on the console. Set **Meter Receive Port with iPad** to that entry's **Send** port and **Meter Transmit Port with iPad** to its **Rcv** port. Use different ports from the relay's console connection. When a selected meter is paused because those ports are unset, the module logs a warning. For a single-client test, turn off **Enable simultaneous iPad connection** to use the regular console ports.
+**Module meters disabled when iPad connected**. When the relay receives traffic from the configured iPad, Companion logs a warning and pauses its meter subscriptions. Meter variables return no value during the pause. The relay continues forwarding the iPad’s own meter commands. After 10 seconds without iPad traffic, Companion resumes metering for the currently selected variables.

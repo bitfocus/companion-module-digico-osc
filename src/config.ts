@@ -1,6 +1,8 @@
 import { Regex, type SomeCompanionConfigField } from '@companion-module/base'
 import { networkInterfaces } from 'node:os'
 
+export const IPAD_METER_WARNING = 'Module meters disabled when iPad connected'
+
 export type ModuleConfig = {
 	ip: string
 	transmitPort: number
@@ -9,8 +11,6 @@ export type ModuleConfig = {
 	ipadIp: string
 	ipadTransmitPort: number
 	ipadReceivePort: number
-	meterReceivePort: number
-	meterTransmitPort: number
 }
 
 export const DEFAULT_CONFIG: ModuleConfig = {
@@ -21,8 +21,6 @@ export const DEFAULT_CONFIG: ModuleConfig = {
 	ipadIp: '192.168.1.101',
 	ipadTransmitPort: 7003,
 	ipadReceivePort: 7002,
-	meterReceivePort: 0,
-	meterTransmitPort: 0,
 }
 
 function companionIpv4Fields(): SomeCompanionConfigField[] {
@@ -119,23 +117,11 @@ export function GetConfigFields(): SomeCompanionConfigField[] {
 			isVisibleExpression: '$(options:ipadEnabled)',
 		},
 		{
-			type: 'number',
-			id: 'meterReceivePort',
-			label: 'Meter Receive Port with iPad (0 = off)',
-			width: 6,
-			min: 0,
-			max: 65535,
-			default: DEFAULT_CONFIG.meterReceivePort,
-			isVisibleExpression: '$(options:ipadEnabled)',
-		},
-		{
-			type: 'number',
-			id: 'meterTransmitPort',
-			label: 'Meter Transmit Port with iPad (0 = off)',
-			width: 6,
-			min: 0,
-			max: 65535,
-			default: DEFAULT_CONFIG.meterTransmitPort,
+			type: 'static-text',
+			id: 'ipad-meter-warning',
+			label: 'Metering',
+			value: IPAD_METER_WARNING,
+			width: 12,
 			isVisibleExpression: '$(options:ipadEnabled)',
 		},
 	]

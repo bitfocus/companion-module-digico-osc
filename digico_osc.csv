@@ -381,10 +381,10 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Input_Channels/*/Channel_Input/name,String,,,RW,Input channel name,,1
 /Input_Channels/*/Channel_Input/phantom,BFloat,0,1,RW,48 V phantom power state,,1
 /Input_Channels/*/Channel_Input/phase,BFloat,0,1,RW,Input channel signal polarity (phase) state,,1
-/Input_Channels/*/Channel_Input/post_meter/left,Int,,,,Input channel input post meter left,,1
-/Input_Channels/*/Channel_Input/post_meter/right,Int,,,,Input channel input post meter right,,1
-/Input_Channels/*/Channel_Input/pre_meter/left,Int,,,,Input channel input pre meter left,,1
-/Input_Channels/*/Channel_Input/pre_meter/right,Int,,,,Input channel input pre meter right,,1
+/Input_Channels/*/Channel_Input/post_meter/left,Int,,,,Input channel post-trim signal level (left),,1
+/Input_Channels/*/Channel_Input/post_meter/right,Int,,,,Input channel post-trim signal level (right),,1
+/Input_Channels/*/Channel_Input/pre_meter/left,Int,,,,Input channel pre-trim signal level (left),,1
+/Input_Channels/*/Channel_Input/pre_meter/right,Int,,,,Input channel pre-trim signal level (right),,1
 /Input_Channels/*/Channel_Input/stereo_mode,Float,1,2,RW,Input channel mono/stereo format,,1
 /Input_Channels/*/Channel_Input/trim,Float,-40,60,RW,Input channel digital input trim,dB,1
 /Input_Channels/*/Dynamics/GR_meter_1,Int,,,,Input Dynamics band 1 gain reduction,,1
@@ -509,8 +509,8 @@ osc_path,data_type,osc_min,osc_max,rw,description,units,Scale
 /Input_Channels/*/Filters/hi_filter_in,BFloat,0,1,RW,High-pass filter enable state,,1
 /Input_Channels/*/Filters/lo_filter_freq,Float,20,20000,RW,Low-pass filter cutoff frequency,,1
 /Input_Channels/*/Filters/lo_filter_in,BFloat,0,1,RW,Low-pass filter enable state,,1
-/Input_Channels/*/fader_meter/left,Int,,,,Input fader meter left,,1
-/Input_Channels/*/fader_meter/right,Int,,,,Input fader meter right,,1
+/Input_Channels/*/fader_meter/left,Int,,,,Input channel pre-fader signal level (left),,1
+/Input_Channels/*/fader_meter/right,Int,,,,Input channel pre-fader signal level (right),,1
 /Input_Channels/*/group_sends,Int,0,0,,Group send states - MAYBE?,,1
 /Input_Channels/*/Group_Send/*/group,Float,0,1,,Group send assignment state - MAYBE?,,1
 /Input_Channels/*/Insert/insert_A_in,BFloat,0,1,RW,Insert A enable state,,1

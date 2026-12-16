@@ -286,6 +286,18 @@ export function UpdateFeedbacks(self: ModuleInstance, rows: CommandRow[]): void 
 				})
 			})
 		}
+		if (meter) {
+			options.push({
+				type: 'dropdown',
+				id: 'reading',
+				label: 'Meter Type',
+				default: 'current',
+				choices: [
+					{ id: 'current', label: 'Normal' },
+					{ id: 'peak', label: 'Peak' },
+				],
+			})
+		}
 		feedbacks[row.oscPath] = {
 			name: row.feedbackName || row.name,
 			description: row.description,
@@ -324,7 +336,12 @@ export function UpdateFeedbacks(self: ModuleInstance, rows: CommandRow[]): void 
 					return null
 				}
 				const path = materializePath(row.oscPath, indexes)
-				if (meter) return self.readMeterFeedback(feedback.id, path)
+				if (meter) {
+					const packed = self.readMeterFeedback(feedback.id, path)
+					if (packed === null) return null
+					const level = feedback.options.reading === 'peak' ? packed >>> 16 : packed & 0xffff
+					return level === 0 ? 0 : -level
+				}
 				self.watchFeedbackValue(feedback.id, path)
 				const value = (await self.getOscValueOrQuery(path)) ?? null
 				return scaledFeedback(row, value)
